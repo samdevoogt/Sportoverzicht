@@ -41,15 +41,19 @@ MAX_AGE_HOURS = 72
 
 # Volgorde telt: de eerste sport die past, wint.
 SPORTS = [
-    ("schaatsen", r"schaats|thialf|shorttrack|ijsbaan|allround|sprinttoernooi|elfstedentocht"),
+    ("schaatsen", r"schaats|speed skating|thialf|shorttrack|ijsbaan|allround|sprinttoernooi|elfstedentocht"),
     ("formule1", r"formule ?1|\bf1\b|verstappen|grand prix|red bull racing|mercedes|ferrari|mclaren|hamilton|alpine|pole position"),
-    ("wielrennen", r"wielren|\btour de|giro|vuelta|peloton|etappe|klassieker|veldrit|cyclocross|van der poel|vingegaard|pogacar|tijdrit"),
+    ("wielrennen", r"wielren|cycling|cyclist|\btour de|giro|vuelta|peloton|etappe|klassieker|veldrit|cyclocross|van der poel|vingegaard|pogacar|tijdrit"),
     ("tennis", r"tennis|wimbledon|roland garros|us open|australian open|atp|wta|davis cup|griekspoor"),
     ("hockey", r"hockey|oranjedames|hoofdklasse hockey|pro league"),
     ("darts", r"darts|van gerwen|\bpdc\b|ally pally|littler"),
-    ("wintersport", r"wereldbeker skiën|\bski|alpine skiën|snowboard|biatlon|hirscher|schansspring|langlauf|bobslee"),
-    ("handbal", r"handbal"),
-    ("voetbal", r"voetbal|eredivisie|keuken kampioen|ajax|psv|feyenoord|az\b|fc twente|fc utrecht|excelsior|cambuur|heerenveen|go ahead|nec|sparta|oranje(vrouwen)?|koeman|champions league|europa league|conference league|knvb|uefa|fifa|\bwk\b|\bek\b|premier league|wintertitel|doelpunt|trainer|transfer|penalty|elftal"),
+    ("wintersport", r"wereldbeker skiën|skiing|\bski|alpine skiën|snowboard|biatlon|hirscher|schansspring|langlauf|bobslee"),
+    ("handbal", r"handbal|handball"),
+    ("rugby", r"rugby|six nations|premiership rugby"),
+    ("cricket", r"cricket|ashes|test match|\bipl\b|wicket"),
+    ("golf", r"\bgolf|ryder cup|\bpga\b|masters at augusta|open championship"),
+    ("vssport", r"\bnfl\b|\bnba\b|\bmlb\b|\bnhl\b|super bowl|quarterback|touchdown"),
+    ("voetbal", r"voetbal|football|soccer|premier league|fa cup|carabao|la liga|serie a|bundesliga|world cup|striker|goalkeeper|manager|arsenal|chelsea|liverpool|manchester|tottenham|newcastle|everton|aston villa|celtic|rangers|eredivisie|keuken kampioen|ajax|psv|feyenoord|az\b|fc twente|fc utrecht|excelsior|cambuur|heerenveen|go ahead|nec|sparta|oranje(vrouwen)?|koeman|champions league|europa league|conference league|knvb|uefa|fifa|\bwk\b|\bek\b|premier league|wintertitel|doelpunt|trainer|transfer|penalty|elftal"),
 ]
 SPORT_RE = [(s, re.compile(p, re.I)) for s, p in SPORTS]
 
@@ -179,7 +183,7 @@ def main():
         if not ok:  # feed kapot of niets recents: houd de koppen van de vorige run
             kept = recent(previous.get(src["id"], []))
         all_items += kept
-        meta.append({"id": src["id"], "name": src["name"], "site": src["site"],
+        meta.append({"id": src["id"], "name": src["name"], "site": src["site"], "region": src.get("region", "nl"),
                      "ok": ok, "count": len(kept), "error": "; ".join(errors)[:300] if not ok else None})
         if ok:
             why = ""
