@@ -19,7 +19,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}.top :focus-visible{outline-color:#fff}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.wrap{max-width:1920px;margin:0 auto;padding-inline:clamp(10px,2vw,32px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -64,11 +64,10 @@ h1{font:700 clamp(30px,4.6vw,48px)/1.05 "Source Serif 4",Georgia,serif;margin:0;
 
 <style>
 main{padding-block:22px 48px}
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
-@media(max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}}
-.col .it{grid-template-columns:2.9em 1fr;gap:8px;padding:8px 12px}.col .it a{font-size:14px;line-height:1.3}.col .t{font-size:12px}.col .tag{font-size:11px;margin-top:2px}
+/* Laptop en groter: vijf kolommen over de volle breedte. Tablet en telefoon: drie. */
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,16px);align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.col .it{grid-template-columns:2.9em 1fr;gap:8px;padding:8px 12px}.col .it a{font-size:clamp(14px,.95vw,16px);line-height:1.3}.col .t{font-size:12px}.col .tag{font-size:11px;margin-top:2px}
 .col{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .col h2{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin:0;padding:10px 12px 8px;border-bottom:2px solid var(--ink);font:700 18px/1.15 "Source Serif 4",Georgia,serif}
 .col h2 a{text-decoration:none}.col h2 a:hover{text-decoration:underline}
@@ -101,6 +100,19 @@ ol{list-style:none;margin:0;padding:0}
 .login button:disabled{opacity:.6;cursor:wait}
 .err{color:var(--or);font-weight:600;font-size:14px;margin:10px 0 0;min-height:1.2em}
 footer{color:var(--mute);font-size:13px;padding-block:0 32px}
+@media(max-width:600px){
+  main{padding-block:12px 32px}
+  .grid{gap:6px}
+  .col{border-radius:6px}
+  .col h2{padding:7px 7px 6px;font-size:14px;line-height:1.15;display:block;min-height:calc(2.3em + 13px)}
+  h1{font-size:26px}
+  .top{padding-block:14px 10px}
+  .col h2 span{display:none}
+  .col .it{display:block;padding:6px 7px}
+  .col .t{display:block;font-size:10.5px;padding:0 0 1px}
+  .col .it a{font-size:12.5px;line-height:1.25;hyphens:auto;overflow-wrap:anywhere}
+  .col .tag{display:none}
+}
 </style>
 <main class="wrap" id="main" aria-live="polite"><p class="empty">Laden…</p></main>
 <template id="loginT"><form class="login" id="login" autocomplete="on">
