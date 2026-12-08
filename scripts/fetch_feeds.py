@@ -36,7 +36,7 @@ OUT = ROOT / "site" / "data" / "articles.enc.json"
 SALT = b"Het Nederlands Sportoverzicht/v1"
 ITERATIONS = 600_000
 UA = "Sportoverzicht/1.0 (+https://github.com/; koppen-aggregator)"
-MAX_PER_SOURCE = 8  # per medium de laatste acht
+MAX_PER_SOURCE = 5  # per medium de laatste vijf
 MAX_AGE_HOURS = 72
 
 # Volgorde telt: de eerste sport die past, wint.
