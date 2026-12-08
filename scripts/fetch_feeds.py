@@ -75,8 +75,10 @@ def entry_time(e):
 
 
 def fetch_source(src):
-    items, errors, raw = [], [], 0
-    link_filter = src.get("link_filter")  # bv. "/sport/": alleen links met dit stuk erin
+    items, errors, raw, sample = [], [], 0, None
+    # "filter": houd alleen items waarvan de link, de rubriek (category) of de
+    # rubriek in het adres dit woord bevat, bv. "sport" voor een algemene feed.
+    flt = (src.get("filter") or src.get("link_filter") or "").strip("/").lower()
     for url in src["feeds"]:
         try:
             feed = feedparser.parse(url, agent=UA, request_headers={"Accept": "application/rss+xml, application/xml;q=0.9, */*;q=0.5"})
@@ -90,8 +92,13 @@ def fetch_source(src):
                 title, link = clean(e.get("title")), (e.get("link") or "").strip()
                 if not title or not link.startswith(("http://", "https://")):
                     continue
-                if link_filter and link_filter not in link:
-                    continue
+                if flt:
+                    cats = " ".join(t.get("term", "") + " " + (t.get("label") or "") for t in e.get("tags", []))
+                    cats += " " + str(e.get("category", ""))
+                    if sample is None:
+                        sample = f"voorbeeld: {link[:80]} | rubrieken: {cats.strip()[:60] or 'geen'}"
+                    if flt not in link.lower() and flt not in cats.lower():
+                        continue
                 when = entry_time(e)
                 items.append({
                     "id": hashlib.sha1(link.encode()).hexdigest()[:12],
@@ -103,7 +110,7 @@ def fetch_source(src):
                 })
         except Exception as exc:  # één kapotte feed mag de rest niet tegenhouden
             errors.append(f"{url}: {exc}")
-    return items, errors, raw
+    return items, errors, raw, sample
 
 
 def derive_key(password):
@@ -152,7 +159,7 @@ def main():
     cutoff = now.timestamp() - MAX_AGE_HOURS * 3600
     all_items, meta = [], []
     for src in sources:
-        items, errors, raw = fetch_source(src)
+        items, errors, raw, sample = fetch_source(src)
         fetched = len(items)
         newest = max((a["published"] for a in items if a["published"]), default=None)
         def recent(lst):
@@ -181,7 +188,7 @@ def main():
         elif fetched:
             why = f"feed werkt, maar niets van de laatste {MAX_AGE_HOURS} uur (nieuwste: {newest[:10] if newest else 'geen datum'})"
         elif raw:
-            why = f"{raw} items in de feed, maar geen enkele past bij link_filter of heeft een geldige link"
+            why = f"{raw} items in de feed, maar geen enkele past bij het filter; {sample or 'geen geldige links'}"
         else:
             why = "het adres geeft geen RSS-feed terug (waarschijnlijk een gewone webpagina)"
         print(f"{'OK ' if ok else 'ERR'} {src['name']:<24} {len(kept):>3} koppen" + (f"  ({why})" if why else ""), file=sys.stderr)
