@@ -1,10 +1,13 @@
 [
-  {"id": "nos", "name": "NOS Sport", "site": "https://nos.nl/sport", "feeds": ["https://feeds.nos.nl/nossportalgemeen", "https://feeds.nos.nl/nosvoetbal"]},
-  {"id": "volkskrant", "name": "de Volkskrant Sport", "site": "https://www.volkskrant.nl/sport", "feeds": ["https://www.volkskrant.nl/sport/rss.xml"]},
-  {"id": "ad", "name": "AD Sportwereld", "site": "https://www.ad.nl/sport", "feeds": ["https://www.ad.nl/sport/rss.xml"]},
-  {"id": "trouw", "name": "Trouw Sport", "site": "https://www.trouw.nl/sport", "feeds": ["https://www.trouw.nl/sport/rss.xml"]},
-  {"id": "nu", "name": "NU.nl Sport", "site": "https://www.nu.nl/sport", "feeds": ["https://www.nu.nl/rss/Sport"]},
-  {"id": "telegraaf", "name": "De Telegraaf Sport", "site": "https://www.telegraaf.nl/sport", "feeds": ["https://www.telegraaf.nl/sport/rss"], "filter": "sport"},
-  {"id": "parool", "name": "Het Parool Sport", "site": "https://www.parool.nl/sport", "feeds": ["https://www.parool.nl/sport/rss.xml"]},
-  {"id": "vi", "name": "Voetbal International", "site": "https://www.vi.nl", "feeds": ["https://www.vi.nl/rss/nieuws"]}
+  {"id": "nos", "name": "NOS Sport", "site": "https://nos.nl/sport", "feeds": ["https://feeds.nos.nl/nossportalgemeen", "https://feeds.nos.nl/nosvoetbal"], "region": "nl"},
+  {"id": "volkskrant", "name": "de Volkskrant Sport", "site": "https://www.volkskrant.nl/sport", "feeds": ["https://www.volkskrant.nl/sport/rss.xml"], "region": "nl"},
+  {"id": "ad", "name": "AD Sportwereld", "site": "https://www.ad.nl/sport", "feeds": ["https://www.ad.nl/sport/rss.xml"], "region": "nl"},
+  {"id": "trouw", "name": "Trouw Sport", "site": "https://www.trouw.nl/sport", "feeds": ["https://www.trouw.nl/sport/rss.xml"], "region": "nl"},
+  {"id": "nu", "name": "NU.nl Sport", "site": "https://www.nu.nl/sport", "feeds": ["https://www.nu.nl/rss/Sport"], "region": "nl"},
+  {"id": "telegraaf", "name": "De Telegraaf Sport", "site": "https://www.telegraaf.nl/sport", "feeds": ["https://www.telegraaf.nl/sport/rss"], "filter": "sport", "region": "nl"},
+  {"id": "parool", "name": "Het Parool Sport", "site": "https://www.parool.nl/sport", "feeds": ["https://www.parool.nl/sport/rss.xml"], "region": "nl"},
+  {"id": "vi", "name": "Voetbal International", "site": "https://www.vi.nl", "feeds": ["https://www.vi.nl/rss/nieuws"], "region": "nl"},
+  {"id": "bbc", "name": "BBC Sport", "site": "https://www.bbc.com/sport", "region": "int", "feeds": ["https://feeds.bbci.co.uk/sport/rss.xml"]},
+  {"id": "guardian", "name": "The Guardian Sport", "site": "https://www.theguardian.com/sport", "region": "int", "feeds": ["https://www.theguardian.com/sport/rss"]},
+  {"id": "athletic", "name": "The Athletic", "site": "https://www.nytimes.com/athletic/", "region": "int", "feeds": ["https://www.nytimes.com/athletic/rss/news/"]}
 ]
