@@ -75,7 +75,8 @@ def entry_time(e):
 
 
 def fetch_source(src):
-    items, errors = [], []
+    items, errors, raw = [], [], 0
+    link_filter = src.get("link_filter")  # bv. "/sport/": alleen links met dit stuk erin
     for url in src["feeds"]:
         try:
             feed = feedparser.parse(url, agent=UA, request_headers={"Accept": "application/rss+xml, application/xml;q=0.9, */*;q=0.5"})
@@ -84,9 +85,12 @@ def fetch_source(src):
                 raise RuntimeError(f"HTTP {status}")
             if feed.bozo and not feed.entries:
                 raise RuntimeError(str(feed.bozo_exception)[:120])
+            raw += len(feed.entries)
             for e in feed.entries:
                 title, link = clean(e.get("title")), (e.get("link") or "").strip()
                 if not title or not link.startswith(("http://", "https://")):
+                    continue
+                if link_filter and link_filter not in link:
                     continue
                 when = entry_time(e)
                 items.append({
@@ -99,7 +103,7 @@ def fetch_source(src):
                 })
         except Exception as exc:  # één kapotte feed mag de rest niet tegenhouden
             errors.append(f"{url}: {exc}")
-    return items, errors
+    return items, errors, raw
 
 
 def derive_key(password):
@@ -148,24 +152,39 @@ def main():
     cutoff = now.timestamp() - MAX_AGE_HOURS * 3600
     all_items, meta = [], []
     for src in sources:
-        items, errors = fetch_source(src)
-        ok = bool(items)
-        if not ok:
-            items = previous.get(src["id"], [])
-        seen, kept = set(), []
-        for a in items:
-            if a["link"] in seen:
-                continue
-            seen.add(a["link"])
-            ts = datetime.fromisoformat(a["published"]).timestamp() if a["published"] else now.timestamp()
-            if ts >= cutoff:
-                kept.append(a)
-        kept.sort(key=lambda a: a["published"] or "", reverse=True)
-        kept = kept[:MAX_PER_SOURCE]
+        items, errors, raw = fetch_source(src)
+        fetched = len(items)
+        newest = max((a["published"] for a in items if a["published"]), default=None)
+        def recent(lst):
+            seen, out = set(), []
+            for a in lst:
+                if a["link"] in seen:
+                    continue
+                seen.add(a["link"])
+                ts = datetime.fromisoformat(a["published"]).timestamp() if a["published"] else now.timestamp()
+                if ts >= cutoff:
+                    out.append(a)
+            out.sort(key=lambda a: a["published"] or "", reverse=True)
+            return out[:MAX_PER_SOURCE]
+
+        kept = recent(items)
+        ok = bool(kept)
+        if not ok:  # feed kapot of niets recents: houd de koppen van de vorige run
+            kept = recent(previous.get(src["id"], []))
         all_items += kept
         meta.append({"id": src["id"], "name": src["name"], "site": src["site"],
                      "ok": ok, "count": len(kept), "error": "; ".join(errors)[:300] if not ok else None})
-        print(f"{'OK ' if ok else 'ERR'} {src['name']:<24} {len(kept):>3} koppen" + ("" if ok else f"  ({errors[0][:90] if errors else 'leeg'})"), file=sys.stderr)
+        if ok:
+            why = ""
+        elif errors:
+            why = errors[0][:110]
+        elif fetched:
+            why = f"feed werkt, maar niets van de laatste {MAX_AGE_HOURS} uur (nieuwste: {newest[:10] if newest else 'geen datum'})"
+        elif raw:
+            why = f"{raw} items in de feed, maar geen enkele past bij link_filter of heeft een geldige link"
+        else:
+            why = "het adres geeft geen RSS-feed terug (waarschijnlijk een gewone webpagina)"
+        print(f"{'OK ' if ok else 'ERR'} {src['name']:<24} {len(kept):>3} koppen" + (f"  ({why})" if why else ""), file=sys.stderr)
 
     all_items.sort(key=lambda a: a["published"] or "", reverse=True)
     out = {"generated": now.isoformat(timespec="seconds"), "sources": meta, "articles": all_items}
