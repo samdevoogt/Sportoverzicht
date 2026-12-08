@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Het Nederlands Sportoverzicht</title>
+<meta name="claude:search" content="Het Nederlands Sportoverzicht is een met een wachtwoord afgeschermde pagina die de nieuwste sportkoppen van de Nederlandse landelijke media naast elkaar zet, als de voorpagina van een sportkatern. Je bekijkt per medium een kolom met koppen of één tijdlijn, filtert op sport en zoekt op trefwoord. Krantenwitte pagina met een rode kopband en een klassieke schreefletter. Ook wel nieuwsaggregator of koppenoverzicht.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: snel, zakelijk, krantensportkatern op maandagochtend
+   IDEA: de voorpagina van een sportbijlage van een kwaliteitskrant: kolommen per medium onder één kopband
+   PICTURE: het koppenraster zelf, direct onder een rode kopband
+   COLOUR and TYPE: krantenwit, inkt, krantenrood #d6001c; Source Serif 4 + Inter
+   LAYOUT: band met titel, update en filters; daaronder kolommen (of tijdlijn) tot 1240px */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#121417);--card:light-dark(#fff,#1b1e23);--ink:light-dark(#141414,#ecebe7);--mute:light-dark(#66625a,#9c9a94);--line:light-dark(#e2ded5,#2c3037);--or:#d6001c;--orInk:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}.top :focus-visible{outline-color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+
+<style>
+.top{background:var(--or);color:var(--orInk);padding-block:22px 16px}
+.row1{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px}
+h1{font:700 clamp(30px,4.6vw,48px)/1.05 "Source Serif 4",Georgia,serif;margin:0;letter-spacing:-.01em}
+.upd{font-size:14px;font-weight:500;white-space:nowrap}
+.upd b{font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.seg{display:inline-flex;background:rgba(0,0,0,.22);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:#fff;min-height:38px;padding:0 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:#141414}
+.q{flex:1 1 200px;max-width:340px;min-height:44px;border:0;border-radius:999px;padding:0 18px;font-size:16px;background:#fff;color:#141414}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-block:12px 2px;scrollbar-width:none}
+.chips button{flex:none;min-height:36px;padding:0 14px;border:1.5px solid rgba(255,255,255,.55);background:none;color:#fff;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600}
+.chips button[aria-pressed=true]{background:#fff;border-color:#fff;color:#a30016}
+.chips small{opacity:.7;font-weight:500;margin-left:4px}
+.locked .bar,.locked .chips,.locked #lockBtn{display:none}
+.lockbtn{border:1.5px solid rgba(255,255,255,.55);background:none;color:#fff;min-height:32px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;margin-left:10px}
+.note{background:light-dark(#fdeced,#2a1416);border-bottom:1px solid var(--line);font-size:14px;padding-block:8px;color:var(--mute)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="row1">
+      <h1>Het Nederlands Sportoverzicht</h1>
+      <div class="upd"><span id="upd">Laden…</span><button class="lockbtn" id="lockBtn" type="button">Vergrendel</button></div>
+    </div>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Weergave">
+        <button id="v-kol" aria-pressed="true">Per medium</button>
+        <button id="v-tijd" aria-pressed="false">Tijdlijn</button>
+      </div>
+      <input class="q" id="q" type="search" placeholder="Zoek in koppen, bijv. Ajax of Thialf" aria-label="Zoek in koppen">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter op sport"></div>
+  </div>
+</header>
+<div class="note" id="note" hidden><div class="wrap" id="noteT"></div></div>
+
+<style>
+main{padding-block:22px 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;align-items:start}
+.col{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.col h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;padding:12px 16px 10px;border-bottom:2px solid var(--ink);font:700 21px/1.15 "Source Serif 4",Georgia,serif}
+.col h2 a{text-decoration:none}.col h2 a:hover{text-decoration:underline}
+.col h2 span{font:500 13px Inter,sans-serif;color:var(--mute);white-space:nowrap}
+ol{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:3.4em 1fr;gap:10px;padding:10px 16px;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.t{font-size:13px;color:var(--mute);white-space:nowrap;padding-top:2px;font-variant-numeric:tabular-nums}
+.it a{text-decoration:none;font-weight:500;line-height:1.35}
+.it a:hover{text-decoration:underline;text-decoration-color:var(--or);text-underline-offset:3px}
+.it a:visited{color:var(--mute)}
+.tag{display:inline-block;font-size:12px;color:var(--mute);margin-top:3px}
+.new::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--or);margin-right:6px;vertical-align:2px}
+.empty{padding:16px;color:var(--mute);font-size:14px}
+.more{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)}
+.day{font:700 22px/1.1 "Source Serif 4",Georgia,serif;margin:26px 0 8px}
+.day:first-child{margin-top:0}
+.tl{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.tl .it{grid-template-columns:3.4em 9.5em 1fr}
+.src{font-size:13px;font-weight:600;padding-top:2px}
+@media(max-width:600px){.tl .it{grid-template-columns:3.4em 1fr;row-gap:2px}.tl .t{grid-area:1/1/3/2}.tl .src{grid-area:1/2;padding:0}.tl .it>div{grid-area:2/2}}
+.login{max-width:420px;margin:24px auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px 24px}
+.login h2{font:700 26px/1.1 "Source Serif 4",Georgia,serif;margin:0 0 6px}
+.login p{margin:0 0 18px;color:var(--mute);font-size:15px}
+.login label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.login input[type=password]{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:8px;padding:0 14px;font-size:16px;background:var(--bg)}
+.login .rem{display:flex;gap:8px;align-items:center;margin:14px 0 18px;font-weight:500;font-size:15px}
+.login .rem input{width:20px;height:20px;accent-color:var(--or)}
+.login button{width:100%;min-height:48px;border:0;border-radius:8px;background:var(--or);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
+.login button:disabled{opacity:.6;cursor:wait}
+.err{color:var(--or);font-weight:600;font-size:14px;margin:10px 0 0;min-height:1.2em}
+footer{color:var(--mute);font-size:13px;padding-block:0 32px}
+</style>
+<main class="wrap" id="main" aria-live="polite"><p class="empty">Laden…</p></main>
+<template id="loginT"><form class="login" id="login" autocomplete="on">
+  <h2>Alleen op uitnodiging</h2>
+  <p>Vul het wachtwoord in dat je hebt gekregen om de sportkoppen te zien.</p>
+  <label for="pw">Wachtwoord</label>
+  <input id="pw" name="password" type="password" autocomplete="current-password" required>
+  <label class="rem"><input id="rem" type="checkbox" checked> Onthoud op dit apparaat</label>
+  <button id="go" type="submit">Toon de koppen</button>
+  <p class="err" id="err" role="alert"></p>
+</form></template>
+<footer class="wrap">Koppen komen uit de openbare RSS-feeds van de media; elke kop linkt naar het originele artikel.</footer>
+
+<script>
+{
+const SPORTS={voetbal:"Voetbal",schaatsen:"Schaatsen",wielrennen:"Wielrennen",formule1:"Formule 1",tennis:"Tennis",hockey:"Hockey",darts:"Darts",wintersport:"Wintersport",handbal:"Handbal",overig:"Overig"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("so."+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem("so."+k,JSON.stringify(v))}catch{}}};
+const st={view:store.get("view","kol"),sport:store.get("sport","alle"),q:"",open:{}};
+const lastSeen=store.get("seen",0);
+let data=null;
+
+const fmtT=d=>d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
+const dayKey=d=>d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
+function dayLabel(d){const n=new Date(),y=new Date(n);y.setDate(n.getDate()-1);
+  if(dayKey(d)===dayKey(n))return"Vandaag";if(dayKey(d)===dayKey(y))return"Gisteren";
+  return d.toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"})}
+function shortT(d){return dayKey(d)===dayKey(new Date())?fmtT(d):d.toLocaleDateString("nl-NL",{weekday:"short"})+" "+fmtT(d).slice(0,2)+"u"}
+function ago(d){const m=Math.round((Date.now()-d)/6e4);if(m<1)return"zojuist";if(m<60)return m+" min geleden";const h=Math.round(m/60);return h<24?h+" uur geleden":d.toLocaleDateString("nl-NL",{day:"numeric",month:"short"})+" "+fmtT(d)}
+
+function filtered(){const q=st.q.trim().toLowerCase();
+  return data.articles.filter(a=>(st.sport==="alle"||a.sport===st.sport)&&(!q||a.title.toLowerCase().includes(q)))}
+
+function item(a,withSrc){const d=a.published?new Date(a.published):null;const isNew=d&&lastSeen&&d.getTime()>lastSeen;
+  return `<li class="it"><span class="t">${d?esc(shortT(d)):""}</span>${withSrc?`<span class="src">${esc(srcName(a.source))}</span>`:""}<div><a class="${isNew?"new":""}" href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.title)}</a>${st.sport==="alle"&&a.sport!=="overig"?`<br><span class="tag">${esc(SPORTS[a.sport]||a.sport)}</span>`:""}</div></li>`}
+const srcName=id=>(data.sources.find(s=>s.id===id)||{name:id}).name;
+
+function renderChips(){const counts={};data.articles.forEach(a=>counts[a.sport]=(counts[a.sport]||0)+1);
+  const keys=["alle",...Object.keys(SPORTS).filter(k=>counts[k])];
+  if(!keys.includes(st.sport))st.sport="alle";
+  $("chips").innerHTML=keys.map(k=>`<button data-s="${k}" aria-pressed="${k===st.sport}">${k==="alle"?"Alle sporten":esc(SPORTS[k])}<small>${k==="alle"?data.articles.length:counts[k]}</small></button>`).join("")}
+
+function renderCols(list){const LIMIT=8;/* per medium de laatste acht */
+  return `<div class="grid">${data.sources.map(s=>{const rows=list.filter(a=>a.source===s.id);const open=st.open[s.id];
+    const body=rows.length?`<ol>${rows.slice(0,LIMIT).map(a=>item(a,false)).join("")}</ol>`
+      :`<p class="empty">${!s.ok&&!s.count?"Feed niet bereikbaar bij de laatste update.":"Geen koppen bij dit filter."}</p>`;
+    return `<section class="col"><h2><a href="${esc(s.site)}" target="_blank" rel="noopener">${esc(s.name)}</a><span>laatste ${Math.min(rows.length,LIMIT)}</span></h2>${body}</section>`}).join("")}</div>`}
+
+function renderTl(list){if(!list.length)return`<p class="empty">Geen koppen bij dit filter.</p>`;
+  const groups=[];list.forEach(a=>{const d=a.published?new Date(a.published):new Date(data.generated);const l=dayLabel(d);
+    if(!groups.length||groups.at(-1).l!==l)groups.push({l,items:[]});groups.at(-1).items.push(a)});
+  return groups.map(g=>`<h2 class="day">${esc(g.l)}</h2><ol class="tl">${g.items.map(a=>item(a,true)).join("")}</ol>`).join("")}
+
+function render(){if(!data)return;
+  $("v-kol").setAttribute("aria-pressed",st.view==="kol");$("v-tijd").setAttribute("aria-pressed",st.view==="tijd");
+  renderChips();const list=filtered();
+  $("main").innerHTML=st.view==="kol"?renderCols(list):renderTl(list);
+  const g=new Date(data.generated);const ok=data.sources.filter(s=>s.ok).length;
+  $("upd").innerHTML=`Bijgewerkt <b>${esc(ago(g))}</b> · ${ok}/${data.sources.length} media`;}
+
+/* Versleuteling: AES-256-GCM, sleutel via PBKDF2-SHA256 (zelfde instellingen als scripts/fetch_feeds.py) */
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const b64e=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+let key=null,env=null;
+async function deriveKey(pw,e){const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64d(e.salt),iterations:e.iter},base,{name:"AES-GCM",length:256},true,["decrypt"])}
+async function decrypt(k,e){const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.iv)},k,b64d(e.ct));return JSON.parse(new TextDecoder().decode(raw))}
+async function fetchEnv(){const r=await fetch("data/articles.enc.json",{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
+function show(d){data=d;document.body.classList.remove("locked");if(data.note){$("noteT").textContent=data.note;$("note").hidden=false}render()}
+
+function showLogin(msg){key=null;data=null;document.body.classList.add("locked");$("note").hidden=true;$("upd").textContent="Afgeschermd";
+  $("main").replaceChildren($("loginT").content.cloneNode(true));if(msg)$("err").textContent=msg;$("pw").focus();
+  $("login").onsubmit=async ev=>{ev.preventDefault();const pw=$("pw").value;if(!pw)return;$("go").disabled=true;$("go").textContent="Bezig met openen…";$("err").textContent="";
+    try{env=env||await fetchEnv();const k=await deriveKey(pw,env);const d=await decrypt(k,env);key=k;
+      if($("rem").checked)store.set("key",b64e(await crypto.subtle.exportKey("raw",k)));else store.set("key",null);show(d)}
+    catch(e){$("go").disabled=false;$("go").textContent="Toon de koppen";$("err").textContent=e&&e.name==="OperationError"?"Dat wachtwoord klopt niet.":"Kon de koppen niet laden. Probeer het zo opnieuw.";$("pw").select()}}}
+
+async function load(){try{env=await fetchEnv()}catch(e){if(!data){if(key||store.get("key",null))$("main").innerHTML=`<p class="empty">De koppen konden niet worden geladen. Probeer het zo opnieuw.</p>`;else showLogin()}return}
+  if(!key){const saved=store.get("key",null);
+    if(saved){try{key=await crypto.subtle.importKey("raw",b64d(saved),{name:"AES-GCM"},false,["decrypt"])}catch{key=null}}}
+  if(!key){if(!data)showLogin();return}
+  try{show(await decrypt(key,env))}catch{store.set("key",null);showLogin("Het wachtwoord is veranderd. Vul het nieuwe wachtwoord in.")}}
+
+$("v-kol").onclick=()=>{st.view="kol";store.set("view","kol");render()};
+$("v-tijd").onclick=()=>{st.view="tijd";store.set("view","tijd");render()};
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.sport=b.dataset.s;store.set("sport",st.sport);render()};
+$("q").oninput=e=>{st.q=e.target.value;render()};
+$("lockBtn").onclick=()=>{store.set("key",null);showLogin()};
+addEventListener("pagehide",()=>{if(data)store.set("seen",Date.now())});
+load();setInterval(load,5*60e3);setInterval(render,60e3);
+}
+</script>
+</body>
+</html>
