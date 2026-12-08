@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Het Nederlands Sportoverzicht</title>
-<meta name="claude:search" content="Het Nederlands Sportoverzicht is een met een wachtwoord afgeschermde pagina die de nieuwste sportkoppen van de Nederlandse landelijke media en enkele buitenlandse sportmedia naast elkaar zet, als de voorpagina van een sportkatern. Je bekijkt per medium een kolom met koppen of één tijdlijn, filtert op sport en zoekt op trefwoord. Krantenwitte pagina met een rode kopband en een klassieke schreefletter. Ook wel nieuwsaggregator of koppenoverzicht.">
+<title>Sportoverzicht</title>
+<meta name="claude:search" content="Sportoverzicht is een met een wachtwoord afgeschermde pagina die de nieuwste sportkoppen van de Nederlandse landelijke media en enkele buitenlandse sportmedia naast elkaar zet, als de voorpagina van een sportkatern. Je bekijkt per medium een kolom met koppen of één tijdlijn, filtert op sport en zoekt op trefwoord. Krantenwitte pagina met een rode kopband en een klassieke schreefletter. Ook wel nieuwsaggregator of koppenoverzicht.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -47,7 +47,7 @@ h1{font:700 clamp(30px,4.6vw,48px)/1.05 "Source Serif 4",Georgia,serif;margin:0;
 <header class="top">
   <div class="wrap">
     <div class="row1">
-      <h1>Het Nederlands Sportoverzicht</h1>
+      <h1 id="ttl">Sportoverzicht</h1>
       <div class="upd"><span id="upd">Laden…</span><button class="lockbtn" id="lockBtn" type="button">Vergrendel</button></div>
     </div>
     <div class="bar">
@@ -148,7 +148,10 @@ function dayLabel(d){const n=new Date(),y=new Date(n);y.setDate(n.getDate()-1);
 function shortT(d){return dayKey(d)===dayKey(new Date())?fmtT(d):d.toLocaleDateString("nl-NL",{weekday:"short"})+" "+fmtT(d).slice(0,2)+"u"}
 function ago(d){const m=Math.round((Date.now()-d)/6e4);if(m<1)return"zojuist";if(m<60)return m+" min geleden";const h=Math.round(m/60);return h<24?h+" uur geleden":d.toLocaleDateString("nl-NL",{day:"numeric",month:"short"})+" "+fmtT(d)}
 
-const srcs=()=>data.sources.filter(s=>(s.region||"nl")===st.region);
+/* Regio komt uit de data; ontbreekt die (ouder ophaalscript), dan herkent de pagina de buitenlandse media zelf. */
+const INT=new Set(["bbc","guardian","athletic"]);
+const regionOf=s=>s.region||(INT.has(s.id)?"int":"nl");
+const srcs=()=>data.sources.filter(s=>regionOf(s)===st.region);
 const regionArts=()=>{const ids=new Set(srcs().map(s=>s.id));return data.articles.filter(a=>ids.has(a.source))};
 function filtered(){const q=st.q.trim().toLowerCase();
   return regionArts().filter(a=>(st.sport==="alle"||a.sport===st.sport)&&(!q||a.title.toLowerCase().includes(q)))}
@@ -190,9 +193,11 @@ async function deriveKey(pw,e){const base=await crypto.subtle.importKey("raw",ne
   return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64d(e.salt),iterations:e.iter},base,{name:"AES-GCM",length:256},true,["decrypt"])}
 async function decrypt(k,e){const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.iv)},k,b64d(e.ct));return JSON.parse(new TextDecoder().decode(raw))}
 async function fetchEnv(){const r=await fetch("data/articles.enc.json",{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
-function show(d){data=d;document.body.classList.remove("locked");if(data.note){$("noteT").textContent=data.note;$("note").hidden=false}render()}
+const BASE="Sportoverzicht";
+function setTitle(t){$("ttl").textContent=t;document.title=t}
+function show(d){data=d;document.body.classList.remove("locked");setTitle(d.title||BASE);if(data.note){$("noteT").textContent=data.note;$("note").hidden=false}render()}
 
-function showLogin(msg){key=null;data=null;document.body.classList.add("locked");$("note").hidden=true;$("upd").textContent="Afgeschermd";
+function showLogin(msg){key=null;data=null;setTitle(BASE);document.body.classList.add("locked");$("note").hidden=true;$("upd").textContent="Afgeschermd";
   $("main").replaceChildren($("loginT").content.cloneNode(true));if(msg)$("err").textContent=msg;$("pw").focus();
   $("login").onsubmit=async ev=>{ev.preventDefault();const pw=$("pw").value;if(!pw)return;$("go").disabled=true;$("go").textContent="Bezig met openen…";$("err").textContent="";
     try{env=env||await fetchEnv();const k=await deriveKey(pw,env);const d=await decrypt(k,env);key=k;
