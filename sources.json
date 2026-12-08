@@ -4,7 +4,7 @@
   {"id": "ad", "name": "AD Sportwereld", "site": "https://www.ad.nl/sport", "feeds": ["https://www.ad.nl/sport/rss.xml"]},
   {"id": "trouw", "name": "Trouw Sport", "site": "https://www.trouw.nl/sport", "feeds": ["https://www.trouw.nl/sport/rss.xml"]},
   {"id": "nu", "name": "NU.nl Sport", "site": "https://www.nu.nl/sport", "feeds": ["https://www.nu.nl/rss/Sport"]},
-  {"id": "telegraaf", "name": "De Telegraaf Sport", "site": "https://www.telegraaf.nl/sport", "feeds": ["https://www.telegraaf.nl/sport/rss"]},
+  {"id": "telegraaf", "name": "De Telegraaf Sport", "site": "https://www.telegraaf.nl/sport", "feeds": ["https://www.telegraaf.nl/sport/rss"], "filter": "sport"},
   {"id": "parool", "name": "Het Parool Sport", "site": "https://www.parool.nl/sport", "feeds": ["https://www.parool.nl/sport/rss.xml"]},
   {"id": "vi", "name": "Voetbal International", "site": "https://www.vi.nl", "feeds": ["https://www.vi.nl/rss/nieuws"]}
 ]
