@@ -35,6 +35,8 @@ OUT = ROOT / "site" / "data" / "articles.enc.json"
 # en vervalt het zodra het wachtwoord verandert.
 SALT = b"Het Nederlands Sportoverzicht/v1"
 ITERATIONS = 600_000
+# De naam van de site staat in de versleutelde data: wie het wachtwoord niet heeft, ziet hem niet.
+SITE_TITLE = os.environ.get("SITE_TITLE") or "Het NRC Sportoverzicht"
 UA = "Sportoverzicht/1.0 (+https://github.com/; koppen-aggregator)"
 MAX_PER_SOURCE = 5  # per medium de laatste vijf
 MAX_AGE_HOURS = 72
@@ -198,7 +200,7 @@ def main():
         print(f"{'OK ' if ok else 'ERR'} {src['name']:<24} {len(kept):>3} koppen" + (f"  ({why})" if why else ""), file=sys.stderr)
 
     all_items.sort(key=lambda a: a["published"] or "", reverse=True)
-    out = {"generated": now.isoformat(timespec="seconds"), "sources": meta, "articles": all_items}
+    out = {"generated": now.isoformat(timespec="seconds"), "title": SITE_TITLE, "sources": meta, "articles": all_items}
     if args.note:
         out["note"] = args.note
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
