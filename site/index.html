@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Het Nederlands Sportoverzicht</title>
-<meta name="claude:search" content="Het Nederlands Sportoverzicht is een met een wachtwoord afgeschermde pagina die de nieuwste sportkoppen van de Nederlandse landelijke media naast elkaar zet, als de voorpagina van een sportkatern. Je bekijkt per medium een kolom met koppen of één tijdlijn, filtert op sport en zoekt op trefwoord. Krantenwitte pagina met een rode kopband en een klassieke schreefletter. Ook wel nieuwsaggregator of koppenoverzicht.">
+<meta name="claude:search" content="Het Nederlands Sportoverzicht is een met een wachtwoord afgeschermde pagina die de nieuwste sportkoppen van de Nederlandse landelijke media en enkele buitenlandse sportmedia naast elkaar zet, als de voorpagina van een sportkatern. Je bekijkt per medium een kolom met koppen of één tijdlijn, filtert op sport en zoekt op trefwoord. Krantenwitte pagina met een rode kopband en een klassieke schreefletter. Ook wel nieuwsaggregator of koppenoverzicht.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +51,10 @@ h1{font:700 clamp(30px,4.6vw,48px)/1.05 "Source Serif 4",Georgia,serif;margin:0;
       <div class="upd"><span id="upd">Laden…</span><button class="lockbtn" id="lockBtn" type="button">Vergrendel</button></div>
     </div>
     <div class="bar">
+      <div class="seg" role="group" aria-label="Media">
+        <button id="r-nl" aria-pressed="true">Nederland</button>
+        <button id="r-int" aria-pressed="false">Buitenland</button>
+      </div>
       <div class="seg" role="group" aria-label="Weergave">
         <button id="v-kol" aria-pressed="true">Per medium</button>
         <button id="v-tijd" aria-pressed="false">Tijdlijn</button>
@@ -65,7 +69,7 @@ h1{font:700 clamp(30px,4.6vw,48px)/1.05 "Source Serif 4",Georgia,serif;margin:0;
 <style>
 main{padding-block:22px 48px}
 /* Laptop en groter: vijf kolommen over de volle breedte. Tablet en telefoon: drie. */
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1vw,16px);align-items:start}
+.grid{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:clamp(8px,1vw,16px);align-items:start}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .col .it{grid-template-columns:2.9em 1fr;gap:8px;padding:8px 12px}.col .it a{font-size:clamp(14px,.95vw,16px);line-height:1.3}.col .t{font-size:12px}.col .tag{font-size:11px;margin-top:2px}
 .col{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -128,11 +132,11 @@ footer{color:var(--mute);font-size:13px;padding-block:0 32px}
 
 <script>
 {
-const SPORTS={voetbal:"Voetbal",schaatsen:"Schaatsen",wielrennen:"Wielrennen",formule1:"Formule 1",tennis:"Tennis",hockey:"Hockey",darts:"Darts",wintersport:"Wintersport",handbal:"Handbal",overig:"Overig"};
+const SPORTS={voetbal:"Voetbal",schaatsen:"Schaatsen",wielrennen:"Wielrennen",formule1:"Formule 1",tennis:"Tennis",hockey:"Hockey",darts:"Darts",wintersport:"Wintersport",handbal:"Handbal",rugby:"Rugby",cricket:"Cricket",golf:"Golf",vssport:"VS-sport",overig:"Overig"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem("so."+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem("so."+k,JSON.stringify(v))}catch{}}};
-const st={view:store.get("view","kol"),sport:store.get("sport","alle"),q:"",open:{}};
+const st={region:store.get("region","nl"),view:store.get("view","kol"),sport:store.get("sport","alle"),q:"",open:{}};
 const lastSeen=store.get("seen",0);
 let data=null;
 
@@ -144,20 +148,23 @@ function dayLabel(d){const n=new Date(),y=new Date(n);y.setDate(n.getDate()-1);
 function shortT(d){return dayKey(d)===dayKey(new Date())?fmtT(d):d.toLocaleDateString("nl-NL",{weekday:"short"})+" "+fmtT(d).slice(0,2)+"u"}
 function ago(d){const m=Math.round((Date.now()-d)/6e4);if(m<1)return"zojuist";if(m<60)return m+" min geleden";const h=Math.round(m/60);return h<24?h+" uur geleden":d.toLocaleDateString("nl-NL",{day:"numeric",month:"short"})+" "+fmtT(d)}
 
+const srcs=()=>data.sources.filter(s=>(s.region||"nl")===st.region);
+const regionArts=()=>{const ids=new Set(srcs().map(s=>s.id));return data.articles.filter(a=>ids.has(a.source))};
 function filtered(){const q=st.q.trim().toLowerCase();
-  return data.articles.filter(a=>(st.sport==="alle"||a.sport===st.sport)&&(!q||a.title.toLowerCase().includes(q)))}
+  return regionArts().filter(a=>(st.sport==="alle"||a.sport===st.sport)&&(!q||a.title.toLowerCase().includes(q)))}
 
 function item(a,withSrc){const d=a.published?new Date(a.published):null;const isNew=d&&lastSeen&&d.getTime()>lastSeen;
   return `<li class="it"><span class="t">${d?esc(shortT(d)):""}</span>${withSrc?`<span class="src">${esc(srcName(a.source))}</span>`:""}<div><a class="${isNew?"new":""}" href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.title)}</a>${st.sport==="alle"&&a.sport!=="overig"?`<br><span class="tag">${esc(SPORTS[a.sport]||a.sport)}</span>`:""}</div></li>`}
 const srcName=id=>(data.sources.find(s=>s.id===id)||{name:id}).name;
 
-function renderChips(){const counts={};data.articles.forEach(a=>counts[a.sport]=(counts[a.sport]||0)+1);
+function renderChips(){const counts={},arts=regionArts();arts.forEach(a=>counts[a.sport]=(counts[a.sport]||0)+1);
   const keys=["alle",...Object.keys(SPORTS).filter(k=>counts[k])];
   if(!keys.includes(st.sport))st.sport="alle";
-  $("chips").innerHTML=keys.map(k=>`<button data-s="${k}" aria-pressed="${k===st.sport}">${k==="alle"?"Alle sporten":esc(SPORTS[k])}<small>${k==="alle"?data.articles.length:counts[k]}</small></button>`).join("")}
+  $("chips").innerHTML=keys.map(k=>`<button data-s="${k}" aria-pressed="${k===st.sport}">${k==="alle"?"Alle sporten":esc(SPORTS[k])}<small>${k==="alle"?arts.length:counts[k]}</small></button>`).join("")}
 
 function renderCols(list){const LIMIT=5;/* per medium de laatste vijf */
-  return `<div class="grid">${data.sources.map(s=>{const rows=list.filter(a=>a.source===s.id);const open=st.open[s.id];
+  const S=srcs();
+  return `<div class="grid" style="--n:${Math.min(S.length,5)}">${S.map(s=>{const rows=list.filter(a=>a.source===s.id);const open=st.open[s.id];
     const body=rows.length?`<ol>${rows.slice(0,LIMIT).map(a=>item(a,false)).join("")}</ol>`
       :`<p class="empty">${!s.ok&&!s.count?"Feed niet bereikbaar bij de laatste update.":"Geen koppen bij dit filter."}</p>`;
     return `<section class="col"><h2><a href="${esc(s.site)}" target="_blank" rel="noopener">${esc(s.name)}</a><span>laatste ${Math.min(rows.length,LIMIT)}</span></h2>${body}</section>`}).join("")}</div>`}
@@ -168,11 +175,12 @@ function renderTl(list){if(!list.length)return`<p class="empty">Geen koppen bij 
   return groups.map(g=>`<h2 class="day">${esc(g.l)}</h2><ol class="tl">${g.items.map(a=>item(a,true)).join("")}</ol>`).join("")}
 
 function render(){if(!data)return;
+  $("r-nl").setAttribute("aria-pressed",st.region==="nl");$("r-int").setAttribute("aria-pressed",st.region==="int");
   $("v-kol").setAttribute("aria-pressed",st.view==="kol");$("v-tijd").setAttribute("aria-pressed",st.view==="tijd");
   renderChips();const list=filtered();
   $("main").innerHTML=st.view==="kol"?renderCols(list):renderTl(list);
-  const g=new Date(data.generated);const ok=data.sources.filter(s=>s.ok).length;
-  $("upd").innerHTML=`Bijgewerkt <b>${esc(ago(g))}</b> · ${ok}/${data.sources.length} media`;}
+  const g=new Date(data.generated);const S=srcs(),ok=S.filter(s=>s.ok).length;
+  $("upd").innerHTML=`Bijgewerkt <b>${esc(ago(g))}</b> · ${ok}/${S.length} media`;}
 
 /* Versleuteling: AES-256-GCM, sleutel via PBKDF2-SHA256 (zelfde instellingen als scripts/fetch_feeds.py) */
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -197,6 +205,8 @@ async function load(){try{env=await fetchEnv()}catch(e){if(!data){if(key||store.
   if(!key){if(!data)showLogin();return}
   try{show(await decrypt(key,env))}catch{store.set("key",null);showLogin("Het wachtwoord is veranderd. Vul het nieuwe wachtwoord in.")}}
 
+$("r-nl").onclick=()=>{st.region="nl";store.set("region","nl");render()};
+$("r-int").onclick=()=>{st.region="int";store.set("region","int");render()};
 $("v-kol").onclick=()=>{st.view="kol";store.set("view","kol");render()};
 $("v-tijd").onclick=()=>{st.view="tijd";store.set("view","tijd");render()};
 $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.sport=b.dataset.s;store.set("sport",st.sport);render()};
