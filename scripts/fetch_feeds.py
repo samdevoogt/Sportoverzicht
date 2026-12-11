@@ -38,7 +38,7 @@ ITERATIONS = 600_000
 # De naam van de site staat in de versleutelde data: wie het wachtwoord niet heeft, ziet hem niet.
 SITE_TITLE = os.environ.get("SITE_TITLE") or "Het NRC Sportoverzicht"
 UA = "Sportoverzicht/1.0 (+https://github.com/; koppen-aggregator)"
-MAX_PER_SOURCE = 5  # per medium de laatste vijf
+MAX_PER_SOURCE = 15  # 5 zichtbaar, plus 10 achter "Lees meer"
 MAX_AGE_HOURS = 72
 
 # Volgorde telt: de eerste sport die past, wint.
