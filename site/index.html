@@ -86,7 +86,9 @@ ol{list-style:none;margin:0;padding:0}
 .tag{display:inline-block;font-size:12px;color:var(--mute);margin-top:3px}
 .new::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--or);margin-right:6px;vertical-align:2px}
 .empty{padding:16px;color:var(--mute);font-size:14px}
-.more{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)}
+.more{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer;font-weight:600;font-size:14px;color:var(--or)}
+.more:hover{background:light-dark(#fdeced,#2a1416)}
+@media(max-width:600px){.more{min-height:40px;font-size:12.5px}}
 .day{font:700 22px/1.1 "Source Serif 4",Georgia,serif;margin:26px 0 8px}
 .day:first-child{margin-top:0}
 .tl{background:var(--card);border:1px solid var(--line);border-radius:10px}
@@ -165,12 +167,13 @@ function renderChips(){const counts={},arts=regionArts();arts.forEach(a=>counts[
   if(!keys.includes(st.sport))st.sport="alle";
   $("chips").innerHTML=keys.map(k=>`<button data-s="${k}" aria-pressed="${k===st.sport}">${k==="alle"?"Alle sporten":esc(SPORTS[k])}<small>${k==="alle"?arts.length:counts[k]}</small></button>`).join("")}
 
-function renderCols(list){const LIMIT=5;/* per medium de laatste vijf */
+function renderCols(list){const LIMIT=5,MORE=10;/* 5 zichtbaar, "Lees meer" toont er 10 bij */
   const S=srcs();
   return `<div class="grid" style="--n:${Math.min(S.length,5)}">${S.map(s=>{const rows=list.filter(a=>a.source===s.id);const open=st.open[s.id];
-    const body=rows.length?`<ol>${rows.slice(0,LIMIT).map(a=>item(a,false)).join("")}</ol>`
+    const shown=open?LIMIT+MORE:LIMIT;
+    const body=rows.length?`<ol>${rows.slice(0,shown).map(a=>item(a,false)).join("")}</ol>${rows.length>LIMIT?`<button class="more" type="button" data-more="${esc(s.id)}" aria-expanded="${!!open}">${open?"Lees minder":"Lees meer"}</button>`:""}`
       :`<p class="empty">${!s.ok&&!s.count?"Feed niet bereikbaar bij de laatste update.":"Geen koppen bij dit filter."}</p>`;
-    return `<section class="col"><h2><a href="${esc(s.site)}" target="_blank" rel="noopener">${esc(s.name)}</a><span>laatste ${Math.min(rows.length,LIMIT)}</span></h2>${body}</section>`}).join("")}</div>`}
+    return `<section class="col"><h2><a href="${esc(s.site)}" target="_blank" rel="noopener">${esc(s.name)}</a><span>laatste ${Math.min(rows.length,shown)}</span></h2>${body}</section>`}).join("")}</div>`}
 
 function renderTl(list){if(!list.length)return`<p class="empty">Geen koppen bij dit filter.</p>`;
   const groups=[];list.forEach(a=>{const d=a.published?new Date(a.published):new Date(data.generated);const l=dayLabel(d);
@@ -217,6 +220,8 @@ $("v-tijd").onclick=()=>{st.view="tijd";store.set("view","tijd");render()};
 $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.sport=b.dataset.s;store.set("sport",st.sport);render()};
 $("q").oninput=e=>{st.q=e.target.value;render()};
 $("lockBtn").onclick=()=>{store.set("key",null);showLogin()};
+$("main").onclick=e=>{const b=e.target.closest("[data-more]");if(!b)return;const id=b.dataset.more,wasOpen=!!st.open[id];st.open[id]=!wasOpen;render();
+  const nb=document.querySelector(`[data-more="${CSS.escape(id)}"]`);if(nb){nb.focus({preventScroll:true});if(wasOpen)nb.closest(".col").scrollIntoView({block:"nearest"})}};
 addEventListener("pagehide",()=>{if(data)store.set("seen",Date.now())});
 load();setInterval(load,5*60e3);setInterval(render,60e3);
 }
